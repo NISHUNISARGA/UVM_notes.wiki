@@ -19,3 +19,4 @@
                             UVM_DEBUG   :  500
                             } UVM_verbosity
 
+> **NOTE**: Path -> src/base/uvm_objects_globals.svh
