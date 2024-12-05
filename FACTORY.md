@@ -72,3 +72,48 @@ When the testbench runs, it creates the derived_component instead of base_compon
 - Hardcoding object types limits reusability and flexibility.
 - Debugging becomes difficult as you can't dynamically switch to debug components.
 - The testbench becomes tightly coupled to specific implementations, making it harder to adapt to new requirements.
+
+# Mock Q&A: Factory in UVM
+## Q1: What is the purpose of the UVM factory?
+A: The UVM factory is a mechanism that dynamically creates and configures objects or components at runtime.
+### It allows for:
+- Type substitution (overriding a base type with a derived type).
+- Reusability by avoiding hardcoding object types.
+- Test flexibility, as you can dynamically change behavior for different scenarios.
+## Q2: How do you create an object using the UVM factory?
+A: You use the create() method provided by the factory. Instead of new(), the factory dynamically resolves the type of the object.
+
+Example:
+
+         packet pkt = packet::type_id::create("pkt");
+
+This allows the factory to override the packet type with a derived type, if configured.
+
+## Q3: What is the difference between set_type_override_by_type and set_inst_override_by_type?
+A: 
+- set_type_override_by_type: Replaces all instances of a base type with a derived type globally.
+Example:
+
+      packet::type_id::set_type_override_by_type(special_packet::get_type());
+- set_inst_override_by_type: Replaces a specific instance of a base type with a derived type.
+Example:
+
+      packet::type_id::set_inst_override_by_type(special_packet::get_type(), "pkt1");
+## Q4: Can you configure an object's properties dynamically using the factory?
+A: Yes, after creating an object, you can randomize or set its properties dynamically. For example:
+
+       packet pkt = packet::type_id::create("pkt");
+       pkt.randomize() with { addr == 0x1000; data == 0x1234; };
+## Q5: How does the UVM factory improve testbench flexibility?
+A:
+- Dynamic Polymorphism: Allows swapping implementations without modifying source code.
+- Reusability: Testbenches can reuse the same base structure with different configurations.
+- Centralized Control: Overrides allow global or instance-level customization for different test scenarios.
+
+# Advanced Concepts
+## Q6: What happens if a class isn’t registered with the factory?
+A: If you try to create an object of an unregistered class using the factory, UVM will throw an error. Registration macros like `uvm_object_utils` or `uvm_component_utils` are necessary for factory use.
+
+## Q7: Can you override types after the testbench has started?
+A: No, overrides must be set during the build phase or earlier. After the testbench starts running, the factory locks its configuration to ensure consistency.
+
