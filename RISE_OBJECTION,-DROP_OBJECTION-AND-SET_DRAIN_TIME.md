@@ -65,3 +65,5 @@ These methods allow multiple components to synchronize their activities during a
 
 - In Monitor or Scoreboard
   - To allow post-processing or data analysis even after the stimulus is complete.
+- In UVM_test
+  - 
